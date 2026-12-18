@@ -1,0 +1,75 @@
+# Jake Marcisak
+# STA145 Final Project - Replication Package
+# Relationship Between Weekly Exercise and Hours of Sleep
+
+
+# 1. Load Packages and Import Data
+
+
+library(readxl)
+library(ggplot2)
+
+DataSheet <- read_excel("DataSheet.xlsx")
+
+
+# 2. Clean Data
+
+
+# Remove missing responses for the two selected variables
+fitness <- DataSheet[
+  complete.cases(DataSheet$weekly_exercise,
+                 DataSheet$sleep_hours), ]
+
+# Check the number of usable responses
+nrow(fitness)
+
+
+# 3. Descriptive Statistics - Table 1
+
+
+# Descriptive statistics for weekly exercise
+summary(fitness$weekly_exercise)
+sd(fitness$weekly_exercise)
+
+# Descriptive statistics for hours of sleep
+summary(fitness$sleep_hours)
+sd(fitness$sleep_hours)
+
+
+# 4. Linear Regression - Table 2
+
+
+# Examine the relationship between exercise and sleep
+model <- lm(sleep_hours ~ weekly_exercise,
+            data = fitness)
+
+# Display the regression results
+summary(model)
+
+
+# 5. Visualizations
+
+
+# Figure 1: Relationship Between Exercise and Sleep
+
+ggplot(fitness, aes(x = weekly_exercise,
+                    y = sleep_hours)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = FALSE) +
+  labs(
+    title = "Relationship Between Exercise and Sleep",
+    x = "Times Exercising Per Week",
+    y = "Hours of Sleep Per Night"
+  )
+
+# Figure 2: Residuals vs. Fitted Values
+# Check linearity and homoscedasticity
+
+plot(model, which = 1)
+
+# Figure 3: Histogram of Residuals
+# Check the normality assumption
+
+hist(residuals(model),
+     main = "Distribution of Residuals",
+     xlab = "Residuals")
